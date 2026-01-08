@@ -1,58 +1,68 @@
-import { useState } from "react";
-
-const products = [
-    {
-        id: 1,
-        title: "Ноутбук",
-        image: "https://via.placeholder.com/150"
-    },
-    {
-        id: 2,
-        title: "Смартфон",
-        image: "https://via.placeholder.com/150"
-    },
-    {
-        id: 3,
-        title: "Наушники",
-        image: "https://via.placeholder.com/150"
-    }
-];
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 function App() {
-    const [cart, setCart] = useState([]);
+    const [cards, setCards] = useState([]);
+    const [isModified, setIsModified] = useState(false);
 
-    const addToCart = (product) => {
-        console.log(product.id, product.title);
-        setCart([...cart, product]);
+    const fetchCards = async () => {
+        try {
+            const response = await axios.get("https://dummyjson.com/products");
+            setCards(response.data.products);
+            setIsModified(false);
+        } catch (error) {
+            console.error("Ошибка загрузки данных", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchCards();
+    }, []);
+
+    const handleCardClick = (card) => {
+        console.log(card);
+    };
+
+    const deleteCard = (id) => {
+        setCards(cards.filter((card) => card.id !== id));
+        setIsModified(true);
     };
 
     return (
         <div className="container">
-            <h1>Интернет-магазин</h1>
+            <div className="header">
+                <h1>Мой список карточек</h1>
 
-            <div className="products">
-                {products.map((product) => (
-                    <div className="card" key={product.id}>
-                        <img src={product.image} alt={product.title} />
-                        <h3>{product.title}</h3>
-                        <button onClick={() => addToCart(product)}>
-                            Добавить в корзину
+                {isModified && (
+                    <button className="reload-btn" onClick={fetchCards}>
+                        🔄
+                    </button>
+                )}
+            </div>
+
+            <div className="cards">
+                {cards.map((card) => (
+                    <div
+                        key={card.id}
+                        className="card"
+                        onClick={() => handleCardClick(card)}
+                    >
+                        <button
+                            className="delete-btn"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                deleteCard(card.id);
+                            }}
+                        >
+                            ❌
                         </button>
+
+                        <img src={card.thumbnail} alt={card.title} />
+                        <h3>{card.title}</h3>
+                        <p>{card.description}</p>
                     </div>
                 ))}
             </div>
-
-            <h2>Корзина</h2>
-
-            {cart.length === 0 ? (
-                <p>Корзина пуста</p>
-            ) : (
-                <ul>
-                    {cart.map((item, index) => (
-                        <li key={index}>{item.title}</li>
-                    ))}
-                </ul>
-            )}
         </div>
     );
 }
