@@ -1,70 +1,143 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useMemo, useState } from "react";
+import "./index.css";
 
-function App() {
-    const [cards, setCards] = useState([]);
-    const [isModified, setIsModified] = useState(false);
+const products = [
+    { id: 1, title: "Ноутбук" },
+    { id: 2, title: "Смартфон" },
+    { id: 3, title: "Наушники" },
+];
 
-    const fetchCards = async () => {
-        try {
-            const response = await axios.get("https://dummyjson.com/products");
-            setCards(response.data.products);
-            setIsModified(false);
-        } catch (error) {
-            console.error("Ошибка загрузки данных", error);
-        }
-    };
+export default function App() {
+    const [page, setPage] = useState("register");
 
-    useEffect(() => {
-        fetchCards();
-    }, []);
+    const [regData, setRegData] = useState({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+    });
 
-    const handleCardClick = (card) => {
-        console.log(card);
-    };
+    const [loginData, setLoginData] = useState({
+        name: "",
+        email: "",
+        password: "",
+    });
 
-    const deleteCard = (id) => {
-        setCards(cards.filter((card) => card.id !== id));
-        setIsModified(true);
-    };
+    const isRegisterValid = useMemo(() => {
+        return (
+            regData.name &&
+            regData.email &&
+            regData.password &&
+            regData.confirmPassword &&
+            regData.password === regData.confirmPassword
+        );
+    }, [regData]);
+
+    const isLoginValid = useMemo(() => {
+        return loginData.name && loginData.email && loginData.password;
+    }, [loginData]);
 
     return (
-        <div className="container">
-            <div className="header">
-                <h1>Мой список карточек</h1>
+        <div className="app">
+            {page === "register" && (
+                <div className="card">
+                    <h2>Регистрация</h2>
 
-                {isModified && (
-                    <button className="reload-btn" onClick={fetchCards}>
-                        🔄
-                    </button>
-                )}
-            </div>
+                    <input
+                        placeholder="Имя"
+                        value={regData.name}
+                        onChange={(e) =>
+                            setRegData({ ...regData, name: e.target.value })
+                        }
+                    />
 
-            <div className="cards">
-                {cards.map((card) => (
-                    <div
-                        key={card.id}
-                        className="card"
-                        onClick={() => handleCardClick(card)}
+                    <input
+                        placeholder="Email"
+                        value={regData.email}
+                        onChange={(e) =>
+                            setRegData({ ...regData, email: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="password"
+                        placeholder="Пароль"
+                        value={regData.password}
+                        onChange={(e) =>
+                            setRegData({ ...regData, password: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="password"
+                        placeholder="Подтверждение пароля"
+                        value={regData.confirmPassword}
+                        onChange={(e) =>
+                            setRegData({ ...regData, confirmPassword: e.target.value })
+                        }
+                    />
+
+                    <button
+                        disabled={!isRegisterValid}
+                        onClick={() => setPage("products")}
                     >
-                        <button
-                            className="delete-btn"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                deleteCard(card.id);
-                            }}
-                        >
-                            ❌
-                        </button>
+                        Зарегистрироваться
+                    </button>
+                </div>
+            )}
 
-                        <img src={card.thumbnail} alt={card.title} />
-                        <h3>{card.title}</h3>
-                        <p>{card.description}</p>
+            {page === "login" && (
+                <div className="card">
+                    <h2>Вход</h2>
+
+                    <input
+                        placeholder="Имя"
+                        value={loginData.name}
+                        onChange={(e) =>
+                            setLoginData({ ...loginData, name: e.target.value })
+                        }
+                    />
+
+                    <input
+                        placeholder="Email"
+                        value={loginData.email}
+                        onChange={(e) =>
+                            setLoginData({ ...loginData, email: e.target.value })
+                        }
+                    />
+
+                    <input
+                        type="password"
+                        placeholder="Пароль"
+                        value={loginData.password}
+                        onChange={(e) =>
+                            setLoginData({ ...loginData, password: e.target.value })
+                        }
+                    />
+
+                    <button
+                        disabled={!isLoginValid}
+                        onClick={() => setPage("products")}
+                    >
+                        Войти
+                    </button>
+                </div>
+            )}
+
+            {page === "products" && (
+                <div className="products">
+                    <div className="top">
+                        <h2>Список товаров</h2>
+                        <button onClick={() => setPage("login")}>Выйти</button>
                     </div>
-                ))}
-            </div>
+
+                    <ul>
+                        {products.map((p) => (
+                            <li key={p.id}>{p.title}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </div>
     );
 }
-
-export default App;
